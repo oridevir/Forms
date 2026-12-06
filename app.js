@@ -70,7 +70,29 @@ const Q={
    ['האם קשה לך להימנע מעישון במקומות שבהם העישון אסור?', [['כן', 1], ['לא', 0]]],
    ['האם אתה מעשן יותר בבוקר מאשר בשאר שעות היום?', [['כן', 1], ['לא', 0]]],
    ['האם אתה מעשן גם כשאתה חולה וחייב להישאר במיטה?', [['כן', 1], ['לא', 0]]]
-  ]}
+  ]},
+ cat:{title:'מה מצב ה-COPD (מחלת הריאות החסימתית הכרונית) שלך?',short:'שאלון CAT',max:40,sos:-1,page:1,
+  intro:['ד״ר אורי דביר ביקש שתמלא/י שאלון קצר. המילוי לוקח כ-2 דקות.'],
+  /* GSK Hebrew CAT (catestonline.org), verbatim. Clinical-practice terms: all 8 items together on one page, in order,
+     no other logo/branding on the page, GSK trade mark + copyright notice kept (see Clinic docs/questionnaires/plan.md) */
+  sub:'מלא/י את השאלון להערכת COPD&rlm; - <bdi dir="ltr">COPD Assessment Test™ (CAT)</bdi>',
+  head:['שאלון זה יעזור לך ולאיש הצוות הרפואי המטפל בך להעריך את ההשפעה של COPD (מחלת ריאות חסימתית כרונית) על הרווחה ועל חיי היומיום שלך. תשובותיך והניקוד שתקבל במבדק יכולים לסייע לך ולאיש הצוות הרפואי המטפל בך, לשפר את ניהול ה-COPD שלך ולהפיק את מרב התועלת מן הטיפול.',
+   'עבור כל סעיף שלהלן, סמן/י X במשבצת המתארת את מצבך הנוכחי בצורה הטובה ביותר. הקפד/י לבחור תשובה אחת בלבד לכל שאלה.'],
+  example:['אני שמח/ה מאוד','אני עצוב/ה מאוד',1],
+  legal:['קבוצה רב-מקצועית של מומחים בינלאומיים ל-COPD פיתחה את המבחן להערכת COPD בתמיכתה של חברת GSK. ועדת ממשליות מפקחת על הפעילות של חברת GSK בכל הקשור למבחן להערכת COPD. בין חברי הוועדה נמנים מומחים חיצוניים בלתי-תלויים שאחד מהם גם משמש כיושב ראש הוועדה.',
+   'CAT, המבחן להערכת COPD והלוגו של CAT הם סמלים מסחריים של קבוצת החברות של GSK. <bdi dir="ltr">©2009 GSK</bdi> כל הזכויות שמורות.'],
+  stem:'',
+  /* [statement for 0, statement for 5] */
+  items:[
+   ['אינני משתעל/ת כלל','אני משתעל/ת כל הזמן'],
+   ['אין לי ליחה (כיח) בריאות','יש לי הרבה ליחה בריאות'],
+   ['אין לי תחושת לחץ בחזה','יש לי תחושה רבה של לחץ בחזה'],
+   ['אין לי קוצר נשימה כשאני הולך בעליה או כשאני מטפס קומת מדרגות אחת','יש לי קוצר נשימה רב כשאני הולך בעליה או כשאני מטפס קומת מדרגות אחת'],
+   ['אני לא מוגבל/ת בביצוע פעילויות בבית','אני מוגבל/ת מאוד בביצוע פעילויות בבית'],
+   ['אני מרגיש/ה בטוח/ה כשאני יוצא/ת מהבית, למרות מצב הנשימה שלי','אני מרגיש/ה מאוד לא בטוח/ה כשאני יוצא/ת מהבית, בגלל מצב הנשימה שלי'],
+   ['אני ישן/ה היטב','אינני ישן/ה טוב בגלל מצב הנשימה שלי'],
+   ['יש לי הרבה מרץ','אין לי בכלל מרץ']
+  ].map(pair => [pair, [0,1,2,3,4,5].map(n => [String(n), n])])}
 };
 
 /* ---- logic (texts above are verbatim and approved — do not edit without Dr. Devir) ---- */
@@ -121,12 +143,13 @@ const optBtn = (label, attr, on) => '<button type="button" class="opt" ' + attr 
 
 function setProg(){
   const n = its.length; let p = null;
-  if (st.step === 'q') p = st.i; else if (st.step === 'sos') p = st.i + 1; else if (['extra','note','send'].includes(st.step)) p = n;
+  if (st.step === 'all') p = st.pick.filter(x => x != null).length;
+  else if (st.step === 'q') p = st.i; else if (st.step === 'sos') p = st.i + 1; else if (['extra','note','send'].includes(st.step)) p = n;
   prog.hidden = p == null;
-  if (p != null){ barFill.style.width = (p / n * 100) + '%'; plabel.textContent = st.step === 'q' ? 'שאלה ' + (st.i + 1) + ' מתוך ' + n : st.step === 'send' ? 'כל השאלות נענו' : q.short; }
+  if (p != null){ barFill.style.width = (p / n * 100) + '%'; plabel.textContent = st.step === 'all' ? 'נענו ' + p + ' מתוך ' + n : st.step === 'q' ? 'שאלה ' + (st.i + 1) + ' מתוך ' + n : st.step === 'send' ? 'כל השאלות נענו' : q.short; }
 }
 function html(){
-  if (st.step === 'intro') return '<div class="ico">' + IC.clip + '</div><h1 id="qt" tabindex="-1">' + esc(q.title) + '</h1>' + q.intro.map(p => '<p>' + esc(p) + '</p>').join('') + (q.male ? '<p class="soft">' + (typeof q.male === 'string' ? q.male : T.male) + '</p>' : '') +
+  if (st.step === 'intro') return '<div class="ico">' + IC.clip + '</div><h1 id="qt" tabindex="-1">' + esc(q.title) + '</h1>' + q.intro.map(p => '<p' + (q.page ? ' class="c"' : '') + '>' + esc(p) + '</p>').join('') + (q.male ? '<p class="soft">' + (typeof q.male === 'string' ? q.male : T.male) + '</p>' : '') +
     '<div class="lockbox">' + IC.lock + '<span>' + T.lock + '</span></div>' +
     '<div class="fields"><p class="soft" id="privNote">' + ID.privacy + '</p><div class="fld"><label for="fn">' + ID.first + '</label><input id="fn" autocomplete="given-name" maxlength="30" value="' + esc(st.first) + '" aria-describedby="privNote fnErr"><p id="fnErr" class="err" hidden>' + ID.firstErr + '</p></div>' +
     '<div class="fld"><label for="dg">' + ID.digit + ' <span class="soft">(' + ID.digitHint + ')</span></label><input id="dg" inputmode="numeric" maxlength="1" class="digit" value="' + esc(st.digit) + '" aria-describedby="dgErr"><p id="dgErr" class="err" hidden>' + ID.digitErr + '</p></div></div>' +
@@ -135,6 +158,18 @@ function html(){
   if (st.step === 'q'){ const [txt, opts] = its[st.i];
     return '<span class="qnum">שאלה ' + (st.i + 1) + '</span>' + (q.stem ? '<p class="stem">' + esc(q.stem) + '</p>' : '') + '<h2 class="q" id="qt" tabindex="-1">' + esc(txt) + '</h2><div class="opts" role="group" aria-labelledby="qt">' +
       opts.map(([o], j) => optBtn(o, 'data-j="' + j + '"', st.pick[st.i] === j)).join('') + '</div><button type="button" class="back" id="back">→ הקודם</button>'; }
+  if (st.step === 'all'){
+    const scale = (name, sel, dis) => '<span class="scale">' + [0,1,2,3,4,5].map(n => '<label class="box"><input type="radio" name="' + name + '" value="' + n + '"' + (sel === n ? ' checked' : '') + (dis ? ' disabled' : '') + '><span>' + n + '</span></label>').join('') + '</span>';
+    const ex = q.example;
+    /* layout A (Dr. Devir, 6.12.2026): the two statements as coloured cards, scale, colour ramp from 0 to 5 */
+    const ends = (pair, mid) => '<div class="ends" aria-hidden="true"><div class="st lo"><b>0</b>' + esc(pair[0]) + '</div><div class="st hi"><b>5</b>' + esc(pair[1]) + '</div></div>' + mid + '<div class="ramp" aria-hidden="true"></div>';
+    return '<h1 id="qt" tabindex="-1">' + esc(q.title) + '</h1><p class="stem c"><b>' + q.sub + '</b></p>' + q.head.map(p => '<p>' + esc(p) + '</p>').join('') +
+      '<div class="ex" aria-hidden="true"><span class="exl">דוגמה:</span>' + ends(ex, scale('ex', ex[2], true)) + '</div>' +
+      its.map(([pair], i) => '<fieldset class="cat" id="it' + i + '"><legend class="sr">שאלה ' + (i + 1) + ' מתוך ' + its.length + ': 0 — ' + esc(pair[0]) + ', 5 — ' + esc(pair[1]) + '</legend>' +
+        ends(pair, scale('c' + i, st.pick[i])) + '</fieldset>').join('') +
+      '<p id="allErr" class="err c" role="alert" hidden></p><button type="button" class="btn" id="allGo">המשך</button><button type="button" class="back" id="back">→ הקודם</button>' +
+      '<div class="legal"><h2 class="lh">על השאלון</h2>' + q.legal.map(p => '<p>' + p + '</p>').join('') + '</div>';
+  }
   if (st.step === 'sos') return sosHTML() + '<button type="button" class="btn" id="cont">המשך בשאלון</button>';
   if (st.step === 'extra') return '<span class="qnum">שאלה מסכמת</span><h2 class="q" id="qt" tabindex="-1">' + esc(q.extra[0]) + '</h2><div class="opts" role="group" aria-labelledby="qt">' +
     q.extra[1].map((o, j) => optBtn(o, 'data-x="' + j + '"', st.extra === j)).join('') + '</div><button type="button" class="back" id="back">→ הקודם</button>';
@@ -152,6 +187,8 @@ function html(){
 let busy = false;
 function go(dir){
   setProg();
+  /* CAT (GSK terms): no other logo or branding on the questionnaire screen itself */
+  const brand = document.querySelector('.brand'); if (brand && q.page) brand.hidden = st.step === 'all';
   const swap = () => { stage.innerHTML = (st.step === 'intro' ? '' : '<h1 class="sr">' + esc(q.title) + '</h1>') + html() + foot; window.scrollTo(0, 0); const qt = document.getElementById('qt'); if (qt) qt.focus({preventScroll: true}); bind(); };
   if (reduce || dir == null || !stage.animate){ swap(); return; }
   busy = true;
@@ -170,7 +207,7 @@ function bind(){
     if (!st.consent){ bad($('consent'), 'cerr'); first = $('consent'); }
     if (!st.digit){ bad($('dg'), 'dgErr'); first = $('dg'); }
     if (!st.first.trim()){ bad($('fn'), 'fnErr'); first = $('fn'); }
-    if (first){ first.focus(); return; } st.step = 'q'; st.i = 0; go(1); };
+    if (first){ first.focus(); return; } st.step = q.page ? 'all' : 'q'; st.i = 0; go(1); };
   stage.querySelectorAll('.opt[data-j]').forEach(b => b.onclick = () => { if (busy) return;
     st.pick[st.i] = +b.dataset.j;
     stage.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x === b)); busy = true;
@@ -178,6 +215,11 @@ function bind(){
   stage.querySelectorAll('.opt[data-x]').forEach(b => b.onclick = () => { if (busy) return; st.extra = +b.dataset.x;
     stage.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x === b)); busy = true;
     setTimeout(() => { busy = false; st.step = 'send'; go(1); }, reduce ? 0 : 380); });
+  stage.querySelectorAll('fieldset.cat input').forEach(r => r.onchange = () => { st.pick[+r.name.slice(1)] = +r.value; setProg(); if (!$('allErr').hidden && st.pick.filter(x => x != null).length === its.length) $('allErr').hidden = true; });
+  if ($('allGo')) $('allGo').onclick = () => { const miss = its.findIndex((_, i) => st.pick[i] == null);
+    if (miss < 0){ st.step = 'send'; go(1); return; }
+    $('allErr').textContent = 'יש לענות על כל השאלות. חסרה תשובה בשאלה ' + (miss + 1) + '.'; $('allErr').hidden = false;
+    const f = $('it' + miss); f.scrollIntoView({block:'center', behavior: reduce ? 'auto' : 'smooth'}); f.querySelector('input').focus({preventScroll:true}); };
   if ($('cont')) $('cont').onclick = next;
   if ($('nt')) $('nt').oninput = e => { st.note = e.target.value; };
   if ($('fin')) $('fin').onclick = () => { st.step = 'send'; go(1); };
@@ -201,9 +243,10 @@ function bind(){
     err.hidden = false; btn.disabled = false; };
   if ($('again')) $('again').onclick = () => { st.step = 'send'; go(-1); };
   if ($('back')) $('back').onclick = () => { if (busy) return;
-    if (st.step === 'q'){ if (st.i > 0) st.i--; else st.step = 'intro'; }
+    if (st.step === 'all') st.step = 'intro';
+    else if (st.step === 'q'){ if (st.i > 0) st.i--; else st.step = 'intro'; }
     else if (st.step === 'extra' || st.step === 'note'){ st.step = 'q'; st.i = its.length - 1; }
-    else if (st.step === 'send'){ st.step = q.comments ? 'note' : q.extra ? 'extra' : 'q'; st.i = its.length - 1; }
+    else if (st.step === 'send'){ st.step = q.page ? 'all' : q.comments ? 'note' : q.extra ? 'extra' : 'q'; st.i = its.length - 1; }
     go(-1); };
 }
 go(null);
