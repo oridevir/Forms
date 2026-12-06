@@ -36,7 +36,29 @@ const Q={
  gad7:{title:'שאלון חרדה (GAD-7)',short:'שאלון GAD-7',max:21,sos:-1,intro:T.gadIntro,male:1,
   stem:'במהלך 14 הימים האחרונים, באיזו תדירות היית מוטרד מהבעיות הבאות? בחר את תשובתך',
   opts:[['כלל לא',0],['כמה ימים',1],['יותר ממחצית הימים',2],['כמעט כל יום',3]],
-  items:['הרגשתי עצבני, חרד או מתוח מאוד','לא הייתי מסוגל להפסיק לדאוג או לשלוט בדאגה','הייתי מודאג יותר מידי בנוגע לדברים שונים','התקשיתי להירגע','הייתי כל כך חסר מנוחה שהיה לי קשה לשבת מבלי לנוע','הייתי מתעצבן או מתרגז בקלות','פחדתי כאילו משהו נורא עלול לקרות']}
+  items:['הרגשתי עצבני, חרד או מתוח מאוד','לא הייתי מסוגל להפסיק לדאוג או לשלוט בדאגה','הייתי מודאג יותר מידי בנוגע לדברים שונים','התקשיתי להירגע','הייתי כל כך חסר מנוחה שהיה לי קשה לשבת מבלי לנוע','הייתי מתעצבן או מתרגז בקלות','פחדתי כאילו משהו נורא עלול לקרות']},
+ gds15:{title:'שאלון להערכת דכאון בגיל המבוגר',short:'שאלון GDS-15',max:15,sos:-1,
+  intro:['ד״ר אורי דביר ביקש שתמלא/י שאלון קצר. המילוי לוקח כ-2 דקות.','לכל שאלה תשובה אחת אפשרית. בחר את התשובה המתארת באופן המדויק יותר את מצבך במהלך השבוע האחרון.'],
+  male:'(השאלון נכתב בלשון זכר אך מתייחס לשני המינים).',
+  stem:'',
+  /* Zalsman Hebrew version (Geha 1997), verbatim; 'כן' always first (approved); 1 point = the depressive answer */
+  items:[
+   ['האם אתה מרוצה באופן בסיסי מחייך?',[['כן',0],['לא',1]]],
+   ['האם זנחת רבות מפעילויותיך ותחומי העניין שלך?',[['כן',1],['לא',0]]],
+   ['האם אתה חש שחייך ריקניים?',[['כן',1],['לא',0]]],
+   ['האם אתה משתעמם לעיתים קרובות?',[['כן',1],['לא',0]]],
+   ['האם אתה במצב רוח טוב רוב הזמן?',[['כן',0],['לא',1]]],
+   ['האם אתה פוחד שמשהו רע עומד לקרות לך?',[['כן',1],['לא',0]]],
+   ['האם אתה חש מאושר רוב הזמן?',[['כן',0],['לא',1]]],
+   ['האם אתה חש לעיתים קרובות חסר אונים?',[['כן',1],['לא',0]]],
+   ['האם אתה מעדיף להשאר בבית על פני יציאה החוצה ועשיית דברים חדשים?',[['כן',1],['לא',0]]],
+   ['האם אתה חש שיש לך בעיות בזכרון יותר מאחרים?',[['כן',1],['לא',0]]],
+   ['האם אתה חושב שזה נפלא להיות חי כעת?',[['כן',0],['לא',1]]],
+   ['האם אתה חש די חסר ערך במצבך הנוכחי?',[['כן',1],['לא',0]]],
+   ['האם אתה חש מלא באנרגיה?',[['כן',0],['לא',1]]],
+   ['האם אתה חש שמצבך חסר תקווה?',[['כן',1],['לא',0]]],
+   ['האם אתה חש שרוב האנשים טובים ממך?',[['כן',1],['לא',0]]]
+  ]}
 };
 
 /* ---- logic (texts above are verbatim and approved — do not edit without Dr. Devir) ---- */
@@ -92,7 +114,7 @@ function setProg(){
   if (p != null){ barFill.style.width = (p / n * 100) + '%'; plabel.textContent = st.step === 'q' ? 'שאלה ' + (st.i + 1) + ' מתוך ' + n : st.step === 'send' ? 'כל השאלות נענו' : q.short; }
 }
 function html(){
-  if (st.step === 'intro') return '<div class="ico">' + IC.clip + '</div><h1 id="qt" tabindex="-1">' + esc(q.title) + '</h1>' + q.intro.map(p => '<p>' + esc(p) + '</p>').join('') + (q.male ? '<p class="soft">' + T.male + '</p>' : '') +
+  if (st.step === 'intro') return '<div class="ico">' + IC.clip + '</div><h1 id="qt" tabindex="-1">' + esc(q.title) + '</h1>' + q.intro.map(p => '<p>' + esc(p) + '</p>').join('') + (q.male ? '<p class="soft">' + (typeof q.male === 'string' ? q.male : T.male) + '</p>' : '') +
     '<div class="lockbox">' + IC.lock + '<span>' + T.lock + '</span></div>' +
     '<div class="fields"><p class="soft" id="privNote">' + ID.privacy + '</p><div class="fld"><label for="fn">' + ID.first + '</label><input id="fn" autocomplete="given-name" maxlength="30" value="' + esc(st.first) + '" aria-describedby="privNote fnErr"><p id="fnErr" class="err" hidden>' + ID.firstErr + '</p></div>' +
     '<div class="fld"><label for="dg">' + ID.digit + ' <span class="soft">(' + ID.digitHint + ')</span></label><input id="dg" inputmode="numeric" maxlength="1" class="digit" value="' + esc(st.digit) + '" aria-describedby="dgErr"><p id="dgErr" class="err" hidden>' + ID.digitErr + '</p></div></div>' +
