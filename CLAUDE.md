@@ -1,4 +1,4 @@
-# forms.DrDevir.com — שאלונים מתוקפים (EPDS, PHQ-9, GAD-7, GDS-15)
+# forms.DrDevir.com — שאלונים מתוקפים (EPDS, PHQ-9, GAD-7, GDS-15, פגרסטרום)
 
 **עם אורי מדברים רק בעברית.** התיעוד המלא וכל ההחלטות: בריפו `oridevir/Clinic`, בקובץ `docs/questionnaires/plan.md`, ובקובץ `docs/CLAUDE.md` שם (כולל "כללי חובה משפטיים — נגישות, פרטיות ודיוור").
 
